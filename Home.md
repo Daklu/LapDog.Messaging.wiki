@@ -11,9 +11,25 @@ LapDog Messaging was designed to be flexible and easy to use, even for developer
 All messages must be objects derived from the base Message class.  The base Message class provides functionality to give the message a name.  Child classes provide the data (payload) functionality.
 
 The LapDog.Messaging.v3 package provides developers with libraries containing several pre-built message types:
-* LapDog.Messaging:  Message, ErrorMsg
-* LapDog.Messaging.NativeTypes:  BooleanMsg, DoubleMsg, I32Msg, LVObjectMsg, PathMsg, StringMsg, VariantMsg
-* LapDog.Messaging.NativeArrays:  2dStringArrayMsg, BooleanArrayMsg, DoubleArrayMsg, I32ArrayMsg, LVObjectArrayMsg, PathArrayMsg, StringArrayMsg
+* LapDog.Messaging:
+  * Message
+  * ErrorMsg
+* LapDog.Messaging.NativeTypes:
+  * BooleanMsg
+  * DoubleMsg
+  * I32Msg
+  * LVObjectMsg
+  * PathMsg
+  * StringMsg
+  * VariantMsg
+* LapDog.Messaging.NativeArrays:
+  * 2dStringArrayMsg
+  * BooleanArrayMsg
+  * DoubleArrayMsg
+  * I32ArrayMsg
+  * LVObjectArrayMsg
+  * PathArrayMsg
+  * StringArrayMsg
 
 Creating messages to carry custom data is as simple as creating a new class, inheriting from LapDog's Message class, defining the data it carries, and giving it an accessor method.
 
@@ -30,8 +46,13 @@ LapDog Messaging's MessageQueue behaves very similarly to native queues, with a 
 * If the Dequeue/Preview times out, a Message object named "QueueTimeout" is returned.
 * If the Dequeue/Preview has an error on the input terminal, an ErrorMsg object named "QueueErrorIn" is returned with the error cluster as payload.
 * If the Dequeue/Preview generates an internal error, an ErrorMsg object named "QueueError" is returned with the error cluster as payload.
-* The Dequeue/Preview methods **never** send an error on the error out terminal.
+* The Dequeue/Preview methods **never** send an error on the error out terminal.  This in indicated on the methods' icons by the small red triangle near the error out terminal.
+
 These changes allow developers to handle exceptional situations as normal messages rather than wrapping the message handling code in extra case structures, providing a cleaner block diagram.
+
+#### PrefixQueue
+
+The prefix queue inherits from the MessageQueue class and provides one additional piece of functionality--when a prefix is set using the Set MessagePrefix method, the names of all messages sent *on that branch of the queue* will be prepended with the prefix.  This is useful primarily in actor-oriented systems when an actor may receive identically named messages from multiple sources.  By calling Set MessagePrefix on the actor's message receiving queue prior giving it to the external component, and by using a different prefix for each external component, the actor can positively identify the source of the message.
 
 ### **Notes on Versioning**
 
