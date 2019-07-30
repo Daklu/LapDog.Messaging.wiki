@@ -1,4 +1,39 @@
-## **Notes on updating existing code**
+# Welcome to LapDog.Messaging
+
+LapDog Messaging is an object-based messaging library for Labview developers who prefer object-oriented programming.  It combines the familiarity of traditional string/variant messaging systems with the extensibility of object-oriented development.
+
+## Overview
+
+LapDog Messaging was designed to be flexible and easy to use, even for developers not familiar with OOP.  Message queues behave just like native queues (with minor exceptions described below), with all the same VIs, inputs, and outputs.  Messages follow the Name/Data paradigm, just like string/variant messages that have been common for years.
+
+### Messages
+
+All messages must be objects derived from the base Message class.  The base Message class provides functionality to give the message a name.  Child classes provide the data (payload) functionality.
+
+The LapDog.Messaging.v3 package provides developers with libraries containing several pre-built message types:
+* LapDog.Messaging:  Message, ErrorMsg
+* LapDog.Messaging.NativeTypes:  BooleanMsg, DoubleMsg, I32Msg, LVObjectMsg, PathMsg, StringMsg, VariantMsg
+* LapDog.Messaging.NativeArrays:  2dStringArrayMsg, BooleanArrayMsg, DoubleArrayMsg, I32ArrayMsg, LVObjectArrayMsg, PathArrayMsg, StringArrayMsg
+
+Creating messages to carry custom data is as simple as creating a new class, inheriting from LapDog's Message class, defining the data it carries, and giving it an accessor method.
+
+##### Best Practices
+
+* Naming matters.  Message classes should be named to describe the type of data in the payload rather than the specific purpose of the intended message.  For example, creating a message class named LoggerMsg (with string data) intending to be sent to a logging component limits its usefulness to send strings to non-logging components.  Naming the class StringMsg allows it to be used in far more situations without risking confusion.
+* When the message is created, use the message's name property to describe the context of the data being carried.  (e.g. A StringMsg object named "Debug" carries debug information in string form.)
+* By convention, end message class names with "Msg".  This helps developers understand code while navigating source trees.
+
+### Message Queues
+
+#### MessageQueue
+LapDog Messaging's MessageQueue behaves very similarly to native queues, with a few important exceptions to the DequeueMessage and PreviewMessage methods:
+* If the Dequeue/Preview times out, a Message object named "QueueTimeout" is returned.
+* If the Dequeue/Preview has an error on the input terminal, an ErrorMsg object named "QueueErrorIn" is returned with the error cluster as payload.
+* If the Dequeue/Preview generates an internal error, an ErrorMsg object named "QueueError" is returned with the error cluster as payload.
+* The Dequeue/Preview methods **never** send an error on the error out terminal.
+These changes allow developers to handle exceptional situations as normal messages rather than wrapping the message handling code in extra case structures, providing a cleaner block diagram.
+
+### **Notes on Versioning**
 
 LapDog follows semantic versioning, meaning a new major version number indicates an incompatible change in the API.  To help developers manage their projects LapDog libraries include the major version number in the fully qualified name.  (e.g.  LapDog.Messaging.v3.*)  This allows developers to have multiple versions of the same package installed on their development system simultaneously and gives developers more control over when they choose to update their projects.  
 
